@@ -102,8 +102,9 @@ inline void encodeTeachInResponse(const uint8_t request[4], uint8_t db[4]) {
   db[3] = 0xF0;
 }
 
-// Zeitplan einer Antwort: frühestens delayMs nach dem Empfang, nach REPLY_EXPIRE_MS verfallen. Alle Zeiten sind
+// Zeitplan einer Antwort: frühestens nach der eingestellten Zeit (0 = sofort), nach REPLY_EXPIRE_MS verfallen. Alle Zeiten sind
 // millis()-Werte, der Überlauf nach 49 Tagen ist berücksichtigt.
+constexpr uint16_t REPLY_DELAY_IMMEDIATE = 0; // so schnell wie möglich
 constexpr uint16_t REPLY_DELAY_DEFAULT_MS = 150;
 constexpr uint16_t REPLY_DELAY_MIN_MS = 50;
 constexpr uint16_t REPLY_DELAY_MAX_MS = 300;
@@ -114,7 +115,9 @@ public:
   enum class Action : uint8_t { None, Send, Expired };
 
   void setDelay(uint16_t ms) {
-    _delay = ms < REPLY_DELAY_MIN_MS ? REPLY_DELAY_MIN_MS : ms > REPLY_DELAY_MAX_MS ? REPLY_DELAY_MAX_MS : ms;
+    if (ms != REPLY_DELAY_IMMEDIATE && ms < REPLY_DELAY_MIN_MS)
+      ms = REPLY_DELAY_MIN_MS;
+    _delay = ms > REPLY_DELAY_MAX_MS ? REPLY_DELAY_MAX_MS : ms;
   }
 
   // Telegramm empfangen (rxTime = Zeitpunkt der gültigen CRC). Liefert false für eine Repeater-Kopie, also gleiche
@@ -141,6 +144,7 @@ public:
   }
 
   void cancel() { _pending = false; }
+  bool pending() const { return _pending; }
 
 private:
   uint8_t _db[4] = {0, 0, 0, 0};

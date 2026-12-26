@@ -131,6 +131,12 @@ void EnoceanModule::loop(bool configured) {
     if (_channels[_currentChannel] != nullptr)
       _channels[_currentChannel]->loop();
   } while (openknx.freeLoopIterate(ENO_ChannelCount, _currentChannel, processed));
+
+  // Teach-In-Antwort ist gesendet (oder verfallen): erst jetzt in den Flash schreiben, das würde sie verzögern
+  if (_teachReplyChannel && !_channels[_teachReplyChannel - 1]->replyPending()) {
+    _teachReplyChannel = 0;
+    finishTeachIn();
+  }
 }
 
 #ifdef OPENKNX_DUALCORE
@@ -1406,8 +1412,13 @@ void EnoceanModule::getEnOceanMSG(uint8_t u8RetVal, PACKET_SERIAL_TYPE_ *f_Pkt_s
       // A5-20-01) erwarten darauf eine Teach-In-Antwort des Kanals.
       uint8_t teachChannel = _teachChannel;
       if (teachChannel && tryTeachIn(f_Pkt_st)) {
-        if (knx.configured() && _channelsReady && teachChannel <= ENO_ChannelCount && _channels[teachChannel - 1] != nullptr)
+        if (knx.configured() && _channelsReady && teachChannel <= ENO_ChannelCount && _channels[teachChannel - 1] != nullptr) {
           _channels[teachChannel - 1]->teachInReceived(f_Pkt_st);
+          if (_channels[teachChannel - 1]->replyPending()) { // Antwort nach Zeitplan, Abschluss in loop()
+            _teachReplyChannel = teachChannel;
+            return;
+          }
+        }
         finishTeachIn();
         return;
       }

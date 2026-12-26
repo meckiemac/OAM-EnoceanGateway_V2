@@ -1,4 +1,5 @@
 #pragma once
+#include "HvacA52004.h"
 #include "OpenKNX.h"
 
 
@@ -110,6 +111,9 @@ private:
   bool _hvacReplyIsTeach = false;
   uint8_t _hvacDest[4] = {0, 0, 0, 0}; // ID des Antriebs (Ziel adressierter Antworten)
   uint32_t _hvacRxTime = 0;            // Empfangszeit, für die Laufzeit der Antwort im Log
+  // A5-20-04: Antwort nach Zeitplan, die Daten werden erst beim Senden gebildet
+  a52004::ReplyTimer _a52004Timer;
+  uint8_t _a52004Rx[4] = {0, 0, 0, 0}; // zu beantwortendes Telegramm (DB3..DB0)
 
   // D2-01-0E: Messkonfiguration (CMD 0x05) wird einmal nach dem Start an den Aktor gesendet
   bool _vldMeasurementSetupDone = false;
@@ -131,6 +135,8 @@ private:
   void prepareHvacTeachResponse(PACKET_SERIAL_TYPE_ *pPacket);
   void prepareHvacReply(PACKET_SERIAL_TYPE_ *pPacket);
   void sendPendingHvacReply();
+  void handleA52004(PACKET_SERIAL_TYPE_ *pPacket);
+  void sendA52004Reply();
   uint16_t vldProfile() const;
   const D201Caps &d201Caps() const;
   void sendVldSetOutput(uint8_t ioChannel, uint8_t percent);
@@ -163,5 +169,6 @@ public:
   void processKnxVld(int koIndex, GroupObject &ko);
   bool processKnxActuator(int koIndex, GroupObject &ko);
   void teachInReceived(PACKET_SERIAL_TYPE_ *pPacket);
+  bool replyPending() const { return _a52004Timer.pending(); }
   void printSignal();
 };

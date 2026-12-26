@@ -991,6 +991,22 @@
                   <Enumeration Text="42 hrs" Value="63" Id="%AID%_PT-A52004WUC_EN-63" />
                 </TypeRestriction>
               </ParameterType>
+              <ParameterType Id="%AID%_PT-A52004ReplyDelay" Name="A52004ReplyDelay"> <!-- Wert in 5 ms -->
+                <TypeRestriction Base="Value" SizeInBit="8">
+                  <Enumeration Text="so schnell wie möglich" Value="0" Id="%AID%_PT-A52004ReplyDelay_EN-0" />
+                  <Enumeration Text="50 ms" Value="10" Id="%AID%_PT-A52004ReplyDelay_EN-10" />
+                  <Enumeration Text="75 ms" Value="15" Id="%AID%_PT-A52004ReplyDelay_EN-15" />
+                  <Enumeration Text="100 ms" Value="20" Id="%AID%_PT-A52004ReplyDelay_EN-20" />
+                  <Enumeration Text="125 ms" Value="25" Id="%AID%_PT-A52004ReplyDelay_EN-25" />
+                  <Enumeration Text="150 ms (Standard)" Value="30" Id="%AID%_PT-A52004ReplyDelay_EN-30" />
+                  <Enumeration Text="175 ms" Value="35" Id="%AID%_PT-A52004ReplyDelay_EN-35" />
+                  <Enumeration Text="200 ms" Value="40" Id="%AID%_PT-A52004ReplyDelay_EN-40" />
+                  <Enumeration Text="225 ms" Value="45" Id="%AID%_PT-A52004ReplyDelay_EN-45" />
+                  <Enumeration Text="250 ms" Value="50" Id="%AID%_PT-A52004ReplyDelay_EN-50" />
+                  <Enumeration Text="275 ms" Value="55" Id="%AID%_PT-A52004ReplyDelay_EN-55" />
+                  <Enumeration Text="300 ms" Value="60" Id="%AID%_PT-A52004ReplyDelay_EN-60" />
+                </TypeRestriction>
+              </ParameterType>
               <ParameterType Id="%AID%_PT-A52006SPS" Name="A52006SPS">
                 <TypeRestriction Base="Value" SizeInBit="1">
                   <Enumeration Text="Ventil Pos (%)" Value="0" Id="%AID%_PT-A52006SPS_EN-0" />

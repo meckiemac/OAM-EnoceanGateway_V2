@@ -16,7 +16,7 @@
 #define MAIN_FirmwareName "Enocean-Gateway 2.0"
 #define MAIN_OpenKnxId 0xA2
 #define MAIN_ApplicationNumber 0
-#define MAIN_ApplicationVersion 2
+#define MAIN_ApplicationVersion 3
 #define MAIN_ApplicationEncoding iso-8859-15
 #define MAIN_ParameterSize 9081
 #define MAIN_MaxKoNumber 769
@@ -398,6 +398,7 @@
 #define ENO_CHRockerKeyAULong                   23      // 3 Bits, Bit 4-2
 #define     ENO_CHRockerKeyAULongMask 0x1C
 #define     ENO_CHRockerKeyAULongShift 2
+#define ENO_CHA52004ReplyDelay                  23      // 8 Bits, Bit 7-0
 #define ENO_CHD2010EdeltaEwh                    24      // uint16_t
 #define ENO_CHD2010EdeltaEkwh                   24      // uint16_t
 #define ENO_CHRockerKeyAOFunktion               24      // 3 Bits, Bit 7-5
@@ -665,6 +666,8 @@
 #define ParamENO_CHRockerKeyAOLong                   ((knx.paramByte(ENO_ParamCalcIndex(ENO_CHRockerKeyAOLong)) & ENO_CHRockerKeyAOLongMask) >> ENO_CHRockerKeyAOLongShift)
 // Langer Tastendruck
 #define ParamENO_CHRockerKeyAULong                   ((knx.paramByte(ENO_ParamCalcIndex(ENO_CHRockerKeyAULong)) & ENO_CHRockerKeyAULongMask) >> ENO_CHRockerKeyAULongShift)
+// Antwortzeit
+#define ParamENO_CHA52004ReplyDelay                  (knx.paramByte(ENO_ParamCalcIndex(ENO_CHA52004ReplyDelay)))
 // delta Value:
 #define ParamENO_CHD2010EdeltaEwh                    (knx.paramWord(ENO_ParamCalcIndex(ENO_CHD2010EdeltaEwh)))
 // delta Value:

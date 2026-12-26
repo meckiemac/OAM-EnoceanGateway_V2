@@ -85,6 +85,7 @@ void EnoceanChannel::loop() {
   // Antwort an ein bidirektionales Gerät: wird beim Empfang vorbereitet und hier gesendet, weil der Empfangspuffer
   // beim Senden für die Antwort des Transceivers wiederverwendet wird (Gerät hört ca. 1 s nach seinem Telegramm zu)
   sendPendingHvacReply();
+  sendA52004Reply();
 
   // D2-01 mit konfigurierbarer Messung: Messkonfiguration nach dem Start, je Kanal versetzt, damit nicht alle Kanäle gleichzeitig senden
   if (!_vldMeasurementSetupDone && delayCheck(_setupTime, 5000 + _channelIndex * 500UL)) {
@@ -458,6 +459,11 @@ void EnoceanChannel::handleHvac(PACKET_SERIAL_TYPE_ *pPacket) {
     return;
   }
 
+  if (hvacProfile() == HVAC_A52004) {
+    handleA52004(pPacket);
+    return;
+  }
+
   _hvacRxTime = millis();
   EnoceanModule::extractSenderId(pPacket, _hvacDest);
 
@@ -466,9 +472,6 @@ void EnoceanChannel::handleHvac(PACKET_SERIAL_TYPE_ *pPacket) {
   case HVAC_A52001:
     result = handle4BS_A5_20_01(pPacket, _channelIndex);
     break;
-  case HVAC_A52004:
-    result = handle4BS_A5_20_04(pPacket, _channelIndex);
-    break;
   case HVAC_A52006:
     result = handle4BS_A5_20_06(pPacket, _channelIndex);
     break;
@@ -476,7 +479,7 @@ void EnoceanChannel::handleHvac(PACKET_SERIAL_TYPE_ *pPacket) {
     return;
   }
 
-  if (result == TEACHIN_A52001 || result == TEACHIN_A52004 || result == TEACHIN_A52006)
+  if (result == TEACHIN_A52001 || result == TEACHIN_A52006)
     prepareHvacTeachResponse(pPacket);
   else if (result != 0)
     prepareHvacReply(pPacket);
@@ -484,7 +487,8 @@ void EnoceanChannel::handleHvac(PACKET_SERIAL_TYPE_ *pPacket) {
 
 // Das Gateway hat im Teach-In-Fenster ein Lerntelegramm diesem Kanal zugeordnet. Bidirektionale Geräte erwarten
 // darauf eine Teach-In-Antwort, sonst brechen sie das Einlernen ab. Sie wird hier sofort gesendet (der Aufrufer
-// verarbeitet das Telegramm danach nicht weiter, der Empfangspuffer darf also überschrieben werden).
+// verarbeitet das Telegramm danach nicht weiter, der Empfangspuffer darf also überschrieben werden). Bei A5-20-04
+// sendet sie loop() nach Zeitplan, solange liefert replyPending() true.
 void EnoceanChannel::teachInReceived(PACKET_SERIAL_TYPE_ *pPacket) {
   if (hvacProfile() == HVAC_NONE) {
     logInfoP("Teach-in: channel has no bidirectional profile, no teach-in response");
@@ -494,17 +498,83 @@ void EnoceanChannel::teachInReceived(PACKET_SERIAL_TYPE_ *pPacket) {
   sendPendingHvacReply();
 }
 
-// Sendet eine vorbereitete Antwort an den Antrieb. Teach-In-Antworten und Antworten an A5-20-04 (laut EEP Unicast)
-// gehen adressiert an den Antrieb, die übrigen als Broadcast.
+// Telegramm eines A5-20-04: KOs aktualisieren und die Antwort einplanen, gesendet wird sie in sendA52004Reply().
+void EnoceanChannel::handleA52004(PACKET_SERIAL_TYPE_ *pPacket) {
+  const uint8_t *db = &pPacket->u8DataBuffer[1]; // DB3..DB0
+  const uint32_t now = millis();
+
+  _a52004Timer.setDelay(ParamENO_CHA52004ReplyDelay * 5); // ETS-Wert in 5 ms, 0 = so schnell wie möglich
+  if (!_a52004Timer.received(db, now)) {
+    logDebugP("A5-20-04: copy of the last telegram (repeater) ignored");
+    return;
+  }
+
+  _hvacRxTime = now;
+  EnoceanModule::extractSenderId(pPacket, _hvacDest);
+  memcpy(_a52004Rx, db, sizeof(_a52004Rx));
+
+  if (handle4BS_A5_20_04(pPacket, _channelIndex) == 0) { // Lerntelegramm ohne EEP
+    _a52004Timer.cancel();
+    return;
+  }
+
+  // Am Gerät verstellte Solltemperatur übernehmen, damit die Antwort sie nicht gleich wieder zurücksetzt
+  if ((db[3] & a52004::RX_LRN) && (db[3] & a52004::RX_TS)) {
+    _hvacRoomTemp = db[1];
+    _hvacRoomTempValid = true;
+  }
+}
+
+// Sendet die Antwort an einen A5-20-04, sobald sie laut Zeitplan fällig ist (laut EEP adressiert). Die Daten werden
+// erst hier gebildet, damit auch Werte von KNX dabei sind, die nach dem Telegramm des Antriebs gekommen sind.
+void EnoceanChannel::sendA52004Reply() {
+  const a52004::ReplyTimer::Action action = _a52004Timer.poll(millis());
+  if (action == a52004::ReplyTimer::Action::None)
+    return;
+  if (action == a52004::ReplyTimer::Action::Expired) {
+    logErrorP("A5-20-04 reply dropped, %u ms after receive", (uint32_t)(millis() - _hvacRxTime));
+    return;
+  }
+
+  uint8_t db[4];
+  const bool teach = a52004::decode(_a52004Rx).type == a52004::Telegram::TeachIn;
+  if (teach) {
+    a52004::encodeTeachInResponse(_a52004Rx, db);
+  } else {
+    if (!_hvacSetpointValid) {
+      logDebugP("A5-20-04: no setpoint from KNX yet, no reply");
+      return;
+    }
+    a52004::Reply reply;
+    reply.hasValve = true;
+    reply.valve = _hvacSetpoint;
+    if (_hvacRoomTempValid)
+      reply.setpointRaw = _hvacRoomTemp; // sonst 20 °C, nur für das Display
+    reply.wakeUpCycle = (_hvacInterval != HVAC_INTERVAL_ETS) ? _hvacInterval : ParamENO_CHA52004WCU;
+    reply.displayOrientation = ParamENO_CHA52004DSO;
+    reply.buttonLock = _hvacFlags & A52004_DB0_BLC;
+    reply.service = _hvacOneShot;
+    a52004::encode(reply, db);
+  }
+
+  const uint32_t elapsed = millis() - _hvacRxTime; // vor dem Senden, das auf die Bestätigung des Transceivers wartet
+  const bool ok = openknxEnoceanModule.send4BSTelegram(_channelIndex, db, teach ? "HVAC teach-in response" : "HVAC reply", _hvacDest);
+  logInfoP("A5-20-04 %s %02X %02X %02X %02X sent %u ms after receive%s", teach ? "teach-in response" : "reply", db[0], db[1], db[2],
+           db[3], elapsed, ok ? "" : " (FAILED)");
+  if (ok && !teach)
+    _hvacOneShot = 0;
+}
+
+// Sendet eine vorbereitete Antwort an den Antrieb (A5-20-01/06). Teach-In-Antworten gehen adressiert an den Antrieb,
+// die übrigen als Broadcast.
 void EnoceanChannel::sendPendingHvacReply() {
   if (!_hvacReplyPending)
     return;
   _hvacReplyPending = false;
 
   const char *name = hvacName(hvacProfile());
-  bool addressed = _hvacReplyIsTeach || hvacProfile() == HVAC_A52004;
   bool ok = openknxEnoceanModule.send4BSTelegram(_channelIndex, _hvacReply, _hvacReplyIsTeach ? "HVAC teach-in response" : "HVAC reply",
-                                                 addressed ? _hvacDest : nullptr);
+                                                 _hvacReplyIsTeach ? _hvacDest : nullptr);
   logInfoP("%s %s %02X %02X %02X %02X sent %u ms after receive%s", name, _hvacReplyIsTeach ? "teach-in response" : "reply", _hvacReply[0],
            _hvacReply[1], _hvacReply[2], _hvacReply[3], (uint32_t)(millis() - _hvacRxTime), ok ? "" : " (FAILED)");
   if (ok && !_hvacReplyIsTeach)
@@ -523,17 +593,12 @@ void EnoceanChannel::prepareHvacTeachResponse(PACKET_SERIAL_TYPE_ *pPacket) {
   logInfoP("%s teach-in request, sending response", hvacName(hvacProfile()));
 }
 
-// Antwort auf ein Datentelegramm (Belegung siehe handle4BS_A5_20_xx in 4BS_Telegram.h). Ohne Sollwert von KNX (z.B.
+// Antwort auf ein Datentelegramm eines A5-20-01/06 (Belegung siehe handle4BS_A5_20_xx in 4BS_Telegram.h). Ohne Sollwert von KNX (z.B.
 // nach einem Neustart) wird nicht geantwortet, der Antrieb behält dann sein eigenes Verhalten.
 void EnoceanChannel::prepareHvacReply(PACKET_SERIAL_TYPE_ *pPacket) {
   const uint8_t *d = pPacket->u8DataBuffer; // d[1] = DB3 ... d[4] = DB0
   uint8_t profile = hvacProfile();
 
-  // Am Gerät verstellte Solltemperatur übernehmen, damit die Antwort sie nicht gleich wieder zurücksetzt
-  if (profile == HVAC_A52004 && (d[4] & 0x02)) {
-    _hvacRoomTemp = d[2];
-    _hvacRoomTempValid = true;
-  }
   if (profile == HVAC_A52006 && _hvacSetpointValid && ParamENO_CHA52006SPS && (d[2] & 0x80) && (d[2] & 0x7F) <= 80)
     _hvacSetpoint = d[2] & 0x7F;
 
@@ -550,15 +615,6 @@ void EnoceanChannel::prepareHvacReply(PACKET_SERIAL_TYPE_ *pPacket) {
     _hvacReply[2] = _hvacFlags | _hvacOneShot | (ParamENO_CHA52001SPS ? A52001_DB1_SPS : 0);
     _hvacReply[3] = 0x08;
     break;
-
-  case HVAC_A52004: {
-    // DB2 Solltemperatur nur für das Display (Standard 20 °C), DB1 Aufwachzyklus (KO oder ETS), Messung immer aktiv
-    uint8_t wuc = (_hvacInterval != HVAC_INTERVAL_ETS) ? _hvacInterval : ParamENO_CHA52004WCU;
-    _hvacReply[1] = _hvacRoomTempValid ? _hvacRoomTemp : 128;
-    _hvacReply[2] = wuc & 0x3F;
-    _hvacReply[3] = ((ParamENO_CHA52004DSO & 0x03) << 4) | 0x08 | _hvacFlags | _hvacOneShot;
-    break;
-  }
 
   case HVAC_A52006: {
     // DB2 0 = interner Fühler des Antriebs, DB1 Funkintervall (KO oder ETS)
@@ -658,7 +714,7 @@ bool EnoceanChannel::processKnxHvac(int koIndex, GroupObject &ko) {
     switch (koIndex) {
     case ENO_KoGO_BASE__2: {
       double temp = ko.value(Dpt(9, 1));
-      _hvacRoomTemp = hvacTempToRaw(temp, 10.0, 30.0, 255);
+      _hvacRoomTemp = a52004::setpointToRaw(temp);
       _hvacRoomTempValid = true;
       logInfoP("%s display setpoint %.1f °C", name, temp);
       break;

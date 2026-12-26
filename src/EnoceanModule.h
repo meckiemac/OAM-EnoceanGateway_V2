@@ -289,6 +289,7 @@ private:
     EnoceanTeachEntry _teach[ENO_ChannelCount] = {};
     uint8_t _teachChannel = 0; // 1..30, 0 = kein Teach-In aktiv
     uint32_t _teachStart = 0;
+    uint8_t _teachReplyChannel = 0; // 1..30: Teach-In erst abschließen, wenn dieser Kanal geantwortet hat
     uint8_t _teachErrorChannel = 0;
     uint8_t _teachErrorCause = 0; // Ursache aus CO_EVENT_SECUREDEVICES
 

@@ -164,7 +164,7 @@ static void testTimer() {
     CHECK(u.poll(502) == Action::None);
   }
   { // Grenzen der Einstellung
-    struct { uint16_t set, expect; } cases[] = {{0, 50}, {50, 50}, {200, 200}, {300, 300}, {1000, 300}};
+    struct { uint16_t set, expect; } cases[] = {{1, 50}, {50, 50}, {200, 200}, {300, 300}, {1000, 300}};
     for (auto &c : cases) {
       ReplyTimer t;
       t.setDelay(c.set);
@@ -172,6 +172,19 @@ static void testTimer() {
       CHECK(t.poll(c.expect - 1) == Action::None);
       CHECK(t.poll(c.expect) == Action::Send);
     }
+  }
+  { // So schnell wie möglich: beim ersten Aufruf senden, Verfall und Schutz vor Kopien gelten trotzdem
+    ReplyTimer t;
+    t.setDelay(REPLY_DELAY_IMMEDIATE);
+    CHECK(!t.pending());
+    t.received(a, 1000);
+    CHECK(t.pending());
+    CHECK(t.poll(1000) == Action::Send);
+    CHECK(!t.pending());
+    CHECK(!t.received(a, 1040));
+    CHECK(t.poll(1040) == Action::None);
+    t.received(b, 2000);
+    CHECK(t.poll(2501) == Action::Expired);
   }
   { // Repeater-Kopien: verschieben nichts und lösen auch nach dem Senden keine zweite Antwort aus
     ReplyTimer t;
