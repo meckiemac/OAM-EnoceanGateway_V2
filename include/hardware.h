@@ -1,6 +1,15 @@
 #pragma once
 #include "HardwareConfig.h"
 
+// OpenKNX REG1-Base mit abgesetztem Transceiver (z.B. TCM310 / EnOcean Pi) an der IO-Klemme J200:
+// 1 = +3V3, 2 = GPIO8 (TX, zum RX des Transceivers), 3 = GPIO9 (RX, vom TX des Transceivers), 4 = GND
+#ifdef DEVICE_REG1_BASE
+    #define SERIAL_PORT Serial
+    #define OPENKNX_ENO_SERIAL Serial2 // UART1
+    #define OPENKNX_ENO_UART_TX_PIN OKNXHW_REG1_SENSOR_SDA_TX_PIN
+    #define OPENKNX_ENO_UART_RX_PIN OKNXHW_REG1_SENSOR_SCL_RX_PIN
+#endif
+
 #ifdef ARDUINO_ARCH_RP2040
 //     #include "OpenKNXHardware.h"
 
