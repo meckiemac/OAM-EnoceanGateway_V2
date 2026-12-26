@@ -11,3 +11,16 @@ include/buildtime.h
 release/
 # Kompilierungs-Datenbank für clangd o.ä., lokal erzeugen mit "pio run -t compiledb"
 compile_commands.json
+
+# Lokale Werkzeuge und Notizen, gehören nicht ins Repo
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+.remember/
+.github/copilot-instructions.md
+.DS_Store
+
+# Lokale Build-Ergebnisse
+*.knxprod
+*.debug.xml
+*.log
