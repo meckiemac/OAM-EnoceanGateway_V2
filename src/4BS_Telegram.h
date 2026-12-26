@@ -1,5 +1,6 @@
 #pragma once
 
+#include "HvacA52004.h"
 #include "EnoceanModule.h"
 #include "EnoceanProfils.h"
 #include "EnoceanStructs.h"
@@ -650,44 +651,39 @@ inline uint8_t handle4BS_A5_20_01(PACKET_SERIAL_TYPE_ *f_Pkt_st, uint8_t _channe
 #define A52004_DB0_BLC 0x04 // Tasten am Gerät sperren
 #define A52004_DB0_SER 0x03 // Service: 1 = Ventil öffnen, 2 = Initialisierung, 3 = Ventil schließen
 
-// KO_5 Fehlercode, KO_6 Vorlauf- bzw. am Gerät eingestellte Solltemperatur, KO_7 Ventilstellung, KO_8 Raumtemperatur,
-// KO_9 Statusbits (DB0). Rückgabe wie handle4BS_A5_20_01.
+// KO_5 Fehlercode (0 = kein Fehler), KO_6 Vorlauftemperatur, KO_7 Ventilstellung, KO_8 Raumtemperatur, KO_9 Statusbits
+// (DB0), KO_10 am Gerät eingestellte Solltemperatur. Temperaturen nur, wenn das Telegramm sie enthält: Bei
+// ausgeschalteter Messung sind Vorlauf- und Raumtemperatur ungültig. Rückgabe wie handle4BS_A5_20_01.
 inline uint8_t handle4BS_A5_20_04(PACKET_SERIAL_TYPE_ *f_Pkt_st, uint8_t _channelIndex) {
-  const uint8_t *d = f_Pkt_st->u8DataBuffer; // d[1] = DB3 ... d[4] = DB0
+  const uint8_t *db = &f_Pkt_st->u8DataBuffer[1]; // DB3..DB0
+  const a52004::Status status = a52004::decode(db);
 
-  if (!(d[4] & 0x08)) {
-    if (d[4] & 0x80) {
-      logDebug("4BS", "A5-20-04 teach-in request");
-      return TEACHIN_A52004;
-    }
+  if (status.type == a52004::Telegram::TeachIn) {
+    logDebug("4BS", "A5-20-04 teach-in request");
+    return TEACHIN_A52004;
+  }
+  if (status.type == a52004::Telegram::TeachInNoEep) {
     logDebug("4BS", "A5-20-04 teach-in without EEP ignored");
     return 0;
   }
 
-  uint8_t pos = d[1] > 100 ? 100 : d[1];
-  KoENO_GO_BASE__8.value(pos, Dpt(5, 1));
+  KoENO_GO_BASE__8.value(status.position, Dpt(5, 1));
+  KoENO_GO_BASE__6.value(status.failureCode, Dpt(5, 10));
+  KoENO_GO_BASE__10.value(db[3], Dpt(5, 10));
+  logDebug("4BS", "A5-20-04 Pos: %u%% Status: %02X Failure: %u", status.position, db[3], status.failureCode);
 
-  float temp;
-  if (d[4] & 0x02) {
-    temp = 10.0f + d[2] * 20.0f / 255.0f; // am Gerät eingestellte Solltemperatur
-    logDebug("4BS", "A5-20-04 local setpoint: %.1f", temp);
-  } else {
-    temp = 20.0f + d[2] * 60.0f / 255.0f; // Vorlauftemperatur
-    logDebug("4BS", "A5-20-04 feed temperature: %.1f", temp);
+  if (status.hasFeed) {
+    KoENO_GO_BASE__7.value(status.feed, Dpt(9, 1));
+    logDebug("4BS", "A5-20-04 feed temperature: %.1f", status.feed);
   }
-  KoENO_GO_BASE__7.value(temp, Dpt(9, 1));
-
-  if (d[4] & 0x01) {
-    KoENO_GO_BASE__6.value(d[3], Dpt(5, 10));
-    logDebug("4BS", "A5-20-04 failure code: %u", d[3]);
-  } else {
-    float room = 10.0f + d[3] * 20.0f / 255.0f;
-    KoENO_GO_BASE__9.value(room, Dpt(9, 1));
-    logDebug("4BS", "A5-20-04 room temperature: %.1f", room);
+  if (status.hasRoom) {
+    KoENO_GO_BASE__9.value(status.room, Dpt(9, 1));
+    logDebug("4BS", "A5-20-04 room temperature: %.1f", status.room);
   }
-
-  KoENO_GO_BASE__10.value(d[4], Dpt(5, 10));
-  logDebug("4BS", "A5-20-04 Pos: %u%% Status: %02X", pos, d[4]);
+  if (status.hasLocalSetpoint) {
+    KoENO_GO_BASE__11.value(status.localSetpoint, Dpt(9, 1));
+    logDebug("4BS", "A5-20-04 local setpoint: %.1f", status.localSetpoint);
+  }
   return msg_A5_20_04;
 }
 

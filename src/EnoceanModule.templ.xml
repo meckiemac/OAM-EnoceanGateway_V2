@@ -591,7 +591,7 @@
               <ComObjectRef Id="%AID%_O-%TT%%CC%006_R-%TT%%CC%00604" RefId="%AID%_O-%TT%%CC%006" Name="OUT_CH_1_DPT_03" Text="Output AB Kanal %C%: {{0:-}}" FunctionText="Dimming" Priority="Low" ObjectSize="4 Bit" ReadFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" DatapointType="DPST-3-7" TextParameterRefId="%AID%_P-%TT%%CC%053_R-%TT%%CC%05301" />
               <ComObjectRef Id="%AID%_O-%TT%%CC%006_R-%TT%%CC%00605" RefId="%AID%_O-%TT%%CC%006" Name="OUT_CH_1_DPT_01" Text="Output AB Kanal %C%: {{0:-}}" FunctionText="Lamelle/Stopp" Priority="Low" ObjectSize="1 Bit" ReadFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" DatapointType="DPST-1-9" TextParameterRefId="%AID%_P-%TT%%CC%053_R-%TT%%CC%05301" />
               <ComObjectRef Id="%AID%_O-%TT%%CC%006_R-%TT%%CC%00606" RefId="%AID%_O-%TT%%CC%006" Name="OUT_CH_1_DPT_09" Text="Output    Kanal %C%: {{0:-}}" FunctionText="Info Set Point Temperatur" Priority="Low" ObjectSize="2 Bytes" ReadFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" DatapointType="DPST-9-1" TextParameterRefId="%AID%_P-%TT%%CC%053_R-%TT%%CC%05301" />
-              <ComObjectRef Id="%AID%_O-%TT%%CC%006_R-%TT%%CC%00607" RefId="%AID%_O-%TT%%CC%006" Name="OUT_CH_1_DPT_09" Text="Output    Kanal %C%: {{0:-}}" FunctionText="Vorlauf-/Solltemperatur" Priority="Low" ObjectSize="2 Bytes" ReadFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" DatapointType="DPST-9-1" TextParameterRefId="%AID%_P-%TT%%CC%053_R-%TT%%CC%05301" />
+              <ComObjectRef Id="%AID%_O-%TT%%CC%006_R-%TT%%CC%00607" RefId="%AID%_O-%TT%%CC%006" Name="OUT_CH_1_DPT_09" Text="Output    Kanal %C%: {{0:-}}" FunctionText="Vorlauftemperatur" Priority="Low" ObjectSize="2 Bytes" ReadFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" DatapointType="DPST-9-1" TextParameterRefId="%AID%_P-%TT%%CC%053_R-%TT%%CC%05301" />
               <ComObjectRef Id="%AID%_O-%TT%%CC%006_R-%TT%%CC%00608" RefId="%AID%_O-%TT%%CC%006" Name="OUT_CH_1_DPT_13" Text="Output    Kanal %C%: {{0:-}}" FunctionText="Messwert (KWh)" Priority="Low" ObjectSize="4 Bytes" ReadFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" DatapointType="DPST-13-13" TextParameterRefId="%AID%_P-%TT%%CC%053_R-%TT%%CC%05301" />
               <ComObjectRef Id="%AID%_O-%TT%%CC%006_R-%TT%%CC%00609" RefId="%AID%_O-%TT%%CC%006" Name="OUT_CH_1_DPT_14" Text="Output    Kanal %C%: {{0:-}}" FunctionText="ACC_X (g)" Priority="Low" ObjectSize="4 Bytes" ReadFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" DatapointType="DPST-14-0" TextParameterRefId="%AID%_P-%TT%%CC%053_R-%TT%%CC%05301" />
               <!-- Base  7 -->
@@ -692,6 +692,7 @@
               <ComObjectRef Id="%AID%_O-%TT%%CC%010_R-%TT%%CC%01001" RefId="%AID%_O-%TT%%CC%010" Name="OUT_CH_1_DPT_01" Text="Output AB Kanal %C%: {{0:-}}" FunctionText="Taste oben: Schalten" Priority="Low" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Enabled" DatapointType="DPST-1-1" TextParameterRefId="%AID%_P-%TT%%CC%053_R-%TT%%CC%05301" />
               <ComObjectRef Id="%AID%_O-%TT%%CC%010_R-%TT%%CC%01002" RefId="%AID%_O-%TT%%CC%010" Name="OUT_CH_1_DPT_17" Text="Output AB Kanal %C%: {{0:-}}" FunctionText="Szene" Priority="Low" ObjectSize="1 Byte" ReadFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" DatapointType="DPST-17-1" TextParameterRefId="%AID%_P-%TT%%CC%053_R-%TT%%CC%05301" />
               <ComObjectRef Id="%AID%_O-%TT%%CC%010_R-%TT%%CC%01003" RefId="%AID%_O-%TT%%CC%010" Name="OUT_CH_1_DPT_01" Text="Output AB Kanal %C%: {{0:-}}" FunctionText="Taste oben: AUF/AB" Priority="Low" ObjectSize="1 Bit" ReadFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" DatapointType="DPST-1-8" TextParameterRefId="%AID%_P-%TT%%CC%053_R-%TT%%CC%05301" />
+              <ComObjectRef Id="%AID%_O-%TT%%CC%010_R-%TT%%CC%01004" RefId="%AID%_O-%TT%%CC%010" Name="OUT_CH_1_DPT_09" Text="Output    Kanal %C%: {{0:-}}" FunctionText="Solltemperatur am Gerät" Priority="Low" ObjectSize="2 Bytes" ReadFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" DatapointType="DPST-9-1" TextParameterRefId="%AID%_P-%TT%%CC%053_R-%TT%%CC%05301" />
               <ComObjectRef Id="%AID%_O-%TT%%CC%011_R-%TT%%CC%01101" RefId="%AID%_O-%TT%%CC%011" Name="OUT_CH_1_DPT_01" Text="Output AB Kanal %C%: {{0:-}}" FunctionText="Taste oben lang: Schalten" Priority="Low" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Enabled" DatapointType="DPST-1-1" TextParameterRefId="%AID%_P-%TT%%CC%053_R-%TT%%CC%05301" />
               <ComObjectRef Id="%AID%_O-%TT%%CC%011_R-%TT%%CC%01102" RefId="%AID%_O-%TT%%CC%011" Name="OUT_CH_1_DPT_03" Text="Output AB Kanal %C%: {{0:-}}" FunctionText="Taste oben: Dimmen" Priority="Low" ObjectSize="4 Bit" ReadFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" DatapointType="DPST-3-7" TextParameterRefId="%AID%_P-%TT%%CC%053_R-%TT%%CC%05301" />
               <ComObjectRef Id="%AID%_O-%TT%%CC%011_R-%TT%%CC%01103" RefId="%AID%_O-%TT%%CC%011" Name="OUT_CH_1_DPT_01" Text="Output AB Kanal %C%: {{0:-}}" FunctionText="Taste oben: Stopp/Lamelle" Priority="Low" ObjectSize="1 Bit" ReadFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" DatapointType="DPST-1-7" TextParameterRefId="%AID%_P-%TT%%CC%053_R-%TT%%CC%05301" />
@@ -1310,10 +1311,11 @@
                                     <ComObjectRefRef RefId="%AID%_O-%TT%%CC%003_R-%TT%%CC%00309" /> <!-- Tastensperre -->
                                     <ComObjectRefRef RefId="%AID%_O-%TT%%CC%004_R-%TT%%CC%00408" /> <!-- Service-Befehl -->
                                     <ComObjectRefRef RefId="%AID%_O-%TT%%CC%005_R-%TT%%CC%00506" /> <!-- Fehlercode -->
-                                    <ComObjectRefRef RefId="%AID%_O-%TT%%CC%006_R-%TT%%CC%00607" /> <!-- Vorlauf- bzw. am Gerät eingestellte Solltemperatur -->
+                                    <ComObjectRefRef RefId="%AID%_O-%TT%%CC%006_R-%TT%%CC%00607" /> <!-- Vorlauftemperatur -->
                                     <ComObjectRefRef RefId="%AID%_O-%TT%%CC%007_R-%TT%%CC%00701" /> <!-- Ventilstellung -->
                                     <ComObjectRefRef RefId="%AID%_O-%TT%%CC%008_R-%TT%%CC%00804" /> <!-- Raumtemperatur -->
                                     <ComObjectRefRef RefId="%AID%_O-%TT%%CC%009_R-%TT%%CC%00901" /> <!-- Statusbits -->
+                                    <ComObjectRefRef RefId="%AID%_O-%TT%%CC%010_R-%TT%%CC%01004" /> <!-- Solltemperatur am Gerät -->
                                   </when>
                                   <!-- A5-20-06 -->
                                   <when test="121">
@@ -3710,10 +3712,11 @@
                                   <ComObjectRefRef RefId="%AID%_O-%TT%%CC%003_R-%TT%%CC%00309" /> <!-- Tastensperre -->
                                   <ComObjectRefRef RefId="%AID%_O-%TT%%CC%004_R-%TT%%CC%00408" /> <!-- Service-Befehl -->
                                   <ComObjectRefRef RefId="%AID%_O-%TT%%CC%005_R-%TT%%CC%00506" /> <!-- Fehlercode -->
-                                  <ComObjectRefRef RefId="%AID%_O-%TT%%CC%006_R-%TT%%CC%00607" /> <!-- Vorlauf- bzw. am Gerät eingestellte Solltemperatur -->
+                                  <ComObjectRefRef RefId="%AID%_O-%TT%%CC%006_R-%TT%%CC%00607" /> <!-- Vorlauftemperatur -->
                                   <ComObjectRefRef RefId="%AID%_O-%TT%%CC%007_R-%TT%%CC%00701" /> <!-- Ventilstellung -->
                                   <ComObjectRefRef RefId="%AID%_O-%TT%%CC%008_R-%TT%%CC%00804" /> <!-- Raumtemperatur -->
                                   <ComObjectRefRef RefId="%AID%_O-%TT%%CC%009_R-%TT%%CC%00901" /> <!-- Statusbits -->
+                                  <ComObjectRefRef RefId="%AID%_O-%TT%%CC%010_R-%TT%%CC%01004" /> <!-- Solltemperatur am Gerät -->
                                 </when>
                               </choose>
                           </when>
