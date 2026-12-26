@@ -523,6 +523,15 @@ void EnoceanChannel::handleA52004(PACKET_SERIAL_TYPE_ *pPacket) {
     _hvacRoomTemp = db[1];
     _hvacRoomTempValid = true;
   }
+
+  // Nach einem Neustart fehlende Werte vom Bus lesen. Kommt die Antwort rechtzeitig, ist sie schon in dieser Antwort
+  // an den Antrieb enthalten, sonst in der nächsten. Ohne Stellgröße wird nicht geantwortet, der Antrieb regelt selbst.
+  if (db[3] & a52004::RX_LRN) {
+    if (!_hvacSetpointValid)
+      KoENO_GO_BASE__1.requestObjectRead();
+    if (!_hvacRoomTempValid)
+      KoENO_GO_BASE__2.requestObjectRead();
+  }
 }
 
 // Sendet die Antwort an einen A5-20-04, sobald sie laut Zeitplan fällig ist (laut EEP adressiert). Die Daten werden

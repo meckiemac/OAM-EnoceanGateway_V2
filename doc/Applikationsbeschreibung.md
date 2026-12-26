@@ -388,7 +388,7 @@ Bei den Eltako-Zählern werden die Seriennummer-Telegramme, die alle 10 Minuten 
 
 Die Stellantriebe A5-20-01 (z.B. Eltako FKS-SV), A5-20-04 (z.B. Eltako FKS-B, FKS-H) und A5-20-06 arbeiten **bidirektional**: Sie wachen zyklisch auf, senden ihre Werte und hören danach kurz zu. Das Gateway antwortet in diesem Moment mit dem Sollwert. Werte von KNX werden deshalb nicht sofort, sondern mit dem nächsten Telegramm des Antriebs übertragen.
 
-Nach einem Neustart des Gateways antwortet es erst, wenn ein Sollwert per KNX empfangen wurde.
+Nach einem Neustart des Gateways antwortet es erst, wenn ein Sollwert per KNX empfangen wurde. Bei A5-20-04 liest es ihn selbst vom Bus, dazu muss beim KNX-Regler das L-Flag (Lesen) gesetzt sein.
 
 Die Einstellungen und KOs je Profil sind in der ETS-Hilfe zum jeweiligen Profil ausführlich beschrieben.
 
